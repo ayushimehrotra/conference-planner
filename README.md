@@ -3,7 +3,7 @@
 ## A note from the author
 
 This app was almost entirely vibecoded during CVPR to make the CS conference
-experience easier. But this section of the README.md (and this [blog post](https://www.mileshutson.com/blog/un-crappify-cs-conference-sites/)) has been written from me to
+experience easier. You can try out most of the CVPR 2026 version [here](https://cvpr2026.mileshutson.workers.dev)! But this section of the README.md (and this [blog post](https://www.mileshutson.com/blog/un-crappify-cs-conference-sites/)) has been written from me to
 you, by hand. It should work for most major conferences, since they share a common
 framework. Even if you go to a conference that runs on a different framework, my
 experience was that scraping is a trivial problem in the age of LLMs. The app
