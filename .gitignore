@@ -1,0 +1,45 @@
+# Large raw sources — regenerate with scripts/fetch_sources.sh
+scripts/sources/
+*.pdf
+/calendar.html
+/workshops.pdf
+/mainconf.pdf
+
+# Private attendee-only Zoom links — NEVER commit (public site/repo would leak them).
+# Delivered as a passcode-synced _partialImport file instead.
+cvpr2026-zoom-links.json
+*zoom-links*.json
+
+# Tooling
+node_modules/
+.wrangler/
+.DS_Store
+__pycache__/
+
+# --- paper-triage intermediates ---
+# Poster images: multi-GB, re-downloadable from CVPR.
+triage/posters/
+# Regenerable run caches (not committed): OCR text (fetch_ocr.py) and the chunked
+# paper batches (build_data.py). Both rebuild from scratch — keep the repo lean.
+triage/ocr/
+triage/data/batches/
+# Auth session / any credentials — NEVER commit.
+triage/.cookies.txt
+triage/**/cookies.txt
+
+# Robot Picks payload is PRIVATE (the user's curated selections) — never commit/serve it.
+# Delivered as an import file; loaded into private synced state, not /public.
+public/data/robot_picks.json
+
+# Triage RESULTS are a personal run: per-paper scores + reasons (and the final
+# shortlists/import) reflect one reader's private rubric — regenerable output, not
+# part of the open-source example. The scripts + README/guide are what's reusable.
+triage/results/
+
+# --- test tooling ---
+# Playwright run artifacts (the committed screenshots live in docs/screenshots/).
+test-results/
+playwright-report/
+blob-report/
+.playwright/
+node_modules/

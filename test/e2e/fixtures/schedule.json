@@ -1,0 +1,39 @@
+{
+  "generated": "2026-01-01T00:00:00Z",
+  "source": "test fixture",
+  "days": [
+    { "date": "2026-06-04", "weekday": "Thursday", "label": "Thursday, June 4" },
+    { "date": "2026-06-05", "weekday": "Friday", "label": "Friday, June 5" }
+  ],
+  "items": [
+    { "id": "keynote-1", "type": "keynote", "title": "Opening Keynote: Vision at Scale",
+      "date": "2026-06-04", "start": "09:00", "end": "10:00", "room": "Hall A",
+      "url": "https://example.com/k1",
+      "summary": "A wide-ranging keynote on where computer vision is heading." },
+    { "id": "oral-100", "type": "oral", "title": "Oral Session: 3D & Reconstruction",
+      "date": "2026-06-04", "start": "10:30", "end": "12:00", "room": "Room 101",
+      "url": "https://example.com/o100", "talks": [
+        { "id": "oral-101", "title": "Fast Neural Surfaces", "speaker": "A. Researcher",
+          "start": "10:30", "end": "10:45", "url": "https://example.com/o101" },
+        { "id": "oral-102", "title": "Robust Stereo Matching", "speaker": "B. Scientist",
+          "start": "10:45", "end": "11:00", "url": "https://example.com/o102" }
+      ] },
+    { "id": "break-400", "type": "break", "title": "Coffee Break",
+      "date": "2026-06-04", "start": "12:00", "end": "12:30", "room": "Foyer",
+      "url": "https://example.com/b400" },
+    { "id": "workshop-200", "type": "workshop", "title": "Workshop on Embodied AI",
+      "date": "2026-06-04", "start": "13:00", "end": "17:00", "room": "Room 202",
+      "url": "https://example.com/w200", "organizers": "C. Organizer, D. Chair",
+      "summary": "A full-day workshop on embodied agents and learned policies.",
+      "homepage": "https://example.com/embodied", "talks": [
+        { "id": "wtalk-200-1", "title": "Invited Talk: Worldly Agents", "speaker": "E. Speaker",
+          "start": "13:10", "end": "13:50", "url": "https://example.com/wt1" }
+      ] },
+    { "id": "session-300", "type": "poster-session", "title": "Poster Session 1",
+      "date": "2026-06-04", "start": "15:00", "end": "17:00", "room": "ExHall A",
+      "url": "https://example.com/p300" },
+    { "id": "keynote-2", "type": "keynote", "title": "Day 2 Keynote: Foundation Models",
+      "date": "2026-06-05", "start": "09:00", "end": "10:00", "room": "Hall A",
+      "url": "https://example.com/k2" }
+  ]
+}

@@ -1,0 +1,33 @@
+# Cloudflare Worker (Static Assets) config.
+#
+# Deploy:
+#   1) Create a KV namespace:  npx wrangler kv namespace create AGENDA_KV
+#      and put the returned id below (the [[kv_namespaces]] id).
+#   2) Deploy:                 npx wrangler deploy
+#      (Connected to Git via Workers Builds, set the Deploy command to
+#       `npx wrangler deploy` — NOT `wrangler versions upload`.)
+#
+# `main` is the Worker entry (handles /api/state); `[assets]` serves the static
+# site in ./public. The KV binding name MUST be AGENDA_KV — that's what
+# src/index.js reads.
+#
+# To re-skin for another conference, change `name` + `[vars] CONF_NS` to your
+# conference id (keep it equal to conference.json / public/config.js "id"), and
+# point [[kv_namespaces]] id at a fresh namespace.
+
+name = "cvpr2026"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# Namespaces the hashed sync keys so multiple conferences can share one Worker
+# codebase without their buckets colliding. Keep equal to config.js "id".
+[vars]
+CONF_NS = "cvpr2026"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+
+[[kv_namespaces]]
+binding = "AGENDA_KV"
+id = "7fb16e9a61a24ca6ae60ddb52aa8b01f"

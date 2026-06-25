@@ -1,0 +1,19 @@
+{
+  "name": "conference-agenda",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Self-hostable, conference-agnostic personal planner (CVPR/NeurIPS/ICML/… EventHosts platform).",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test \"test/unit/**/*.test.js\"",
+    "test:unit": "node --test \"test/unit/**/*.test.js\"",
+    "test:e2e": "playwright test",
+    "test:e2e:update": "playwright test --update-snapshots",
+    "shots": "playwright test test/e2e/screenshots.spec.js",
+    "serve:test": "node test/e2e/server.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.48.0"
+  }
+}

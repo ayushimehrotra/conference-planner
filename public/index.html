@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <!-- The <title> and <meta description> are set from /config.js at runtime
+       (applyBranding in app.js → window.CONF). The static values here are only the
+       pre-JS fallback that crawlers / link unfurlers / no-JS see — there's no build
+       step or SSR to template them, so if you fork for another conference, edit
+       these two lines to match config.js. -->
+  <title>CVPR 2026 — My Agenda</title>
+  <meta name="description" content="Personal CVPR 2026 planner — pick sessions, tutorials, workshops, papers; add your own events; sync across devices." />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>" />
+  <link rel="stylesheet" href="/styles.css" />
+  <!-- Conference branding/UX config (badge, titles, timezone, sync namespace).
+       Edit /config.js (not this file) to re-skin. Loaded before app.js so
+       window.CONF is ready when it paints the brand + document title. -->
+  <script src="/config.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-badge" id="brandBadge">CVPR</span>
+        <div>
+          <div class="brand-title" id="brandTitle">2026 · My Agenda</div>
+          <div class="brand-sub" id="brandSub">Denver, CO · June 2–7</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="syncDot" class="sync-dot" title="Sync status"></span>
+        <button id="settingsBtn" class="icon-btn" aria-label="Settings">⚙︎</button>
+      </div>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button class="tab active" data-view="agenda">My Agenda</button>
+      <button class="tab" data-view="browse">Browse</button>
+      <button class="tab" data-view="posters">Papers</button>
+      <!-- Privileged view: hidden until a curated picks file is imported (⚙︎ → Import). -->
+      <button class="tab" data-view="robot" id="robotTab" hidden>🤖 Picks</button>
+    </nav>
+  </header>
+
+  <main id="main" class="main"></main>
+
+  <footer class="site-footer">
+    Built by <a href="https://www.mileshutson.com" target="_blank" rel="noopener">Miles Hutson</a>
+  </footer>
+
+  <button id="addFab" class="fab" aria-label="Add personal event">＋</button>
+
+  <!-- Settings / sync sheet -->
+  <div id="sheet" class="sheet hidden">
+    <div class="sheet-card">
+      <div class="sheet-head">
+        <h2 id="sheetTitle">Settings</h2>
+        <button class="icon-btn" data-close>✕</button>
+      </div>
+      <div id="sheetBody" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/app.js" type="module"></script>
+</body>
+</html>

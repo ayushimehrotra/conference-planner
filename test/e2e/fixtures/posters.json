@@ -1,0 +1,14 @@
+[
+  { "id": "poster-501", "title": "Learning Depth from a Single Coffee Cup",
+    "url": "https://example.com/poster/501", "sessionId": "session-300",
+    "date": "2026-06-04", "location": "ExHall A 1", "posterNumber": 1 },
+  { "id": "poster-502", "title": "Transformers for Toast Classification",
+    "url": "https://example.com/poster/502", "sessionId": "session-300",
+    "date": "2026-06-04", "location": "ExHall A 2", "posterNumber": 2 },
+  { "id": "poster-503", "title": "Diffusion Models of Rainfall",
+    "url": "https://example.com/poster/503", "sessionId": "session-300",
+    "date": "2026-06-04", "location": "ExHall A 3", "posterNumber": 3 },
+  { "id": "poster-504", "title": "Self-Supervised Pretraining on Toast Crumbs",
+    "url": "https://example.com/poster/504", "sessionId": "session-300",
+    "date": "2026-06-04", "location": "ExHall A 4", "posterNumber": 4 }
+]

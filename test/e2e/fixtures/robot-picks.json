@@ -1,0 +1,25 @@
+{
+  "_partialImport": true,
+  "robotPicks": [
+    { "id": "poster-501", "title": "Learning Depth from a Single Coffee Cup",
+      "url": "https://example.com/poster/501", "sessionId": "session-300",
+      "score": 92, "band": "core", "track": "main", "basis": "poster", "oral": false,
+      "reason": "monocular depth from everyday objects; strong quantitative results" },
+    { "id": "poster-502", "title": "Transformers for Toast Classification",
+      "url": "https://example.com/poster/502", "sessionId": "session-300",
+      "score": 88, "band": "core", "track": "main", "basis": "web", "oral": true,
+      "reason": "clean method, convincing ablations, oral" },
+    { "id": "poster-601", "title": "Closed-Loop Simulation of Breakfast Scenes",
+      "url": "https://example.com/poster/601", "sessionId": "session-300",
+      "score": 81, "band": "core", "track": "findings", "basis": "web", "oral": false,
+      "reason": "scenario generation directly on topic" },
+    { "id": "poster-503", "title": "Diffusion Models of Rainfall",
+      "url": "https://example.com/poster/503", "sessionId": "session-300",
+      "score": 74, "band": "high", "track": "main", "basis": "poster", "oral": false,
+      "reason": "strong generative method, tangential application" },
+    { "id": "poster-602", "title": "Self-Supervised Pretraining on Toast Crumbs",
+      "url": "https://example.com/poster/602", "sessionId": "session-300",
+      "score": 69, "band": "high", "track": "findings", "basis": "title", "oral": false,
+      "reason": "promising direction; judged from title only" }
+  ]
+}
