@@ -175,15 +175,19 @@ def classify(type_classes, title):
     # only oral/keynote/poster-session headers lack a type class.
     cmap = {
         "tutorial": "tutorial", "workshop": "workshop", "break": "break",
-        "registration": "registration", "demonstration": "demo",
+        "registration": "registration", "registration-desk": "registration",
+        "demonstration": "demo", "expo-demonstration": "demo",
         "mentorship": "mentorship", "invited-talk": "keynote",
         "remarks": "ceremony", "reception": "social",
+        "expo-talk-panel": "panel", "expo-workshop": "workshop",
+        "affinity-event": "social", "affinity-poster-session": "poster-session",
+        "test-of-time": "keynote", "town-hall": "panel",
     }
     for c in type_classes:
         if c in cmap:
             return cmap[c]
     t = title.lower()
-    if "oral session" in t:
+    if "oral session" in t or re.match(r"oral\s+\d", t):
         return "oral"
     if "keynote" in t:
         return "keynote"
@@ -235,6 +239,9 @@ def parse_calendar(path, details):
                 type_classes = [c for c in cls if c not in ("eventsession", "pad", "hdr")
                                 and not c.startswith("room-")]
                 room = pretty_room(cls)
+                # If no room on this div, check parent wrapper (oral-session, poster-session, etc.)
+                if not room and ev.parent:
+                    room = pretty_room(ev.parent.get("class") or [])
 
                 if "hdr" in cls:  # session header (oral / poster / keynote / etc.)
                     st = ev.find(class_="sessiontime")

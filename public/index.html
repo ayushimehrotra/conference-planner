@@ -3,14 +3,15 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b1020" />
+  <meta name="theme-color" content="#f5f3ef" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
   <!-- The <title> and <meta description> are set from /config.js at runtime
        (applyBranding in app.js → window.CONF). The static values here are only the
        pre-JS fallback that crawlers / link unfurlers / no-JS see — there's no build
        step or SSR to template them, so if you fork for another conference, edit
        these two lines to match config.js. -->
-  <title>CVPR 2026 — My Agenda</title>
-  <meta name="description" content="Personal CVPR 2026 planner — pick sessions, tutorials, workshops, papers; add your own events; sync across devices." />
+  <title>ICML 2026 — My Agenda</title>
+  <meta name="description" content="Personal ICML 2026 planner — pick sessions, tutorials, workshops, papers; add your own events; sync across devices." />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📅</text></svg>" />
   <link rel="stylesheet" href="/styles.css" />
   <!-- Conference branding/UX config (badge, titles, timezone, sync namespace).
@@ -30,6 +31,7 @@
       </div>
       <div class="topbar-actions">
         <span id="syncDot" class="sync-dot" title="Sync status"></span>
+        <button id="themeBtn" class="icon-btn" aria-label="Toggle light/dark mode">☀︎</button>
         <button id="settingsBtn" class="icon-btn" aria-label="Settings">⚙︎</button>
       </div>
     </div>
@@ -37,6 +39,7 @@
       <button class="tab active" data-view="agenda">My Agenda</button>
       <button class="tab" data-view="browse">Browse</button>
       <button class="tab" data-view="posters">Papers</button>
+      <button class="tab" data-view="people">People</button>
       <!-- Privileged view: hidden until a curated picks file is imported (⚙︎ → Import). -->
       <button class="tab" data-view="robot" id="robotTab" hidden>🤖 Picks</button>
     </nav>

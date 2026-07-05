@@ -11,21 +11,21 @@
 window.CONF = {
   // Namespace for localStorage keys, export filenames, and the sync API.
   // MUST match conference.json "id" and wrangler.toml [vars] CONF_NS.
-  id: "cvpr2026",
+  id: "icml2026",
 
   // Header brand.
-  shortName: "CVPR",                 // square badge
-  brandTitle: "2026 · My Agenda",    // line 1
-  brandSub: "Denver, CO · June 2–7", // line 2
+  shortName: "ICML",                    // square badge
+  brandTitle: "2026 · My Agenda",       // line 1
+  brandSub: "Seoul · July 6–11",        // line 2
 
   // Browser tab + meta.
-  docTitle: "CVPR 2026 — My Agenda",
+  docTitle: "ICML 2026 — My Agenda",
   description:
-    "Personal CVPR 2026 planner — pick sessions, tutorials, workshops, papers; add your own events; sync across devices.",
+    "Personal ICML 2026 planner — pick sessions, tutorials, workshops, papers; add your own events; sync across devices.",
 
   // Shown on the agenda ("Times shown in …").
-  timezoneLabel: "Denver local (Mountain)",
+  timezoneLabel: "Seoul local (KST)",
 
   // Day Browse opens to by default (an ISO date present in schedule.json).
-  defaultBrowseDate: "2026-06-04",
+  defaultBrowseDate: "2026-07-07",
 };

@@ -15,14 +15,14 @@
 # conference id (keep it equal to conference.json / public/config.js "id"), and
 # point [[kv_namespaces]] id at a fresh namespace.
 
-name = "cvpr2026"
+name = "icml2026"
 main = "src/index.js"
 compatibility_date = "2025-01-01"
 
 # Namespaces the hashed sync keys so multiple conferences can share one Worker
 # codebase without their buckets colliding. Keep equal to config.js "id".
 [vars]
-CONF_NS = "cvpr2026"
+CONF_NS = "icml2026"
 
 [assets]
 directory = "./public"

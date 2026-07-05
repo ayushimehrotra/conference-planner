@@ -1,40 +1,27 @@
 {
-  "id": "cvpr2026",
-  "shortName": "CVPR",
-  "name": "CVPR 2026",
+  "id": "icml2026",
+  "shortName": "ICML",
+  "name": "ICML 2026",
   "year": 2026,
-  "location": "Denver, CO",
-  "datesLabel": "June 2–7",
-  "timezoneLabel": "Denver local (Mountain)",
+  "location": "Seoul, South Korea",
+  "datesLabel": "July 6–11",
+  "timezoneLabel": "Seoul local (KST)",
 
   "platform": {
     "kind": "eventhosts",
-    "base": "https://cvpr.thecvf.com",
+    "base": "https://icml.cc",
     "virtualPath": "/virtual/2026",
-    "calendarUrl": "https://cvpr.thecvf.com/virtual/2026/calendar"
+    "calendarUrl": "https://icml.cc/virtual/2026/calendar"
   },
 
   "days": {
-    "1": "2026-06-02",
-    "2": "2026-06-03",
-    "3": "2026-06-04",
-    "4": "2026-06-05",
-    "5": "2026-06-06",
-    "6": "2026-06-07"
+    "1": "2026-07-06",
+    "2": "2026-07-07",
+    "3": "2026-07-08",
+    "4": "2026-07-09",
+    "5": "2026-07-10",
+    "6": "2026-07-11"
   },
 
-  "defaultBrowseDate": "2026-06-04",
-
-  "programGuides": [
-    {
-      "file": "workshops.pdf",
-      "url": "https://media.eventhosts.cc/Conferences/CVPR2026/CVPR_workshops_tutorials_2026_14.pdf",
-      "use": "abstracts+organizers"
-    },
-    {
-      "file": "mainconf.pdf",
-      "url": "https://media.eventhosts.cc/Conferences/CVPR2026/CVPR_main_conf_2026_15.pdf",
-      "use": "reference"
-    }
-  ]
+  "defaultBrowseDate": "2026-07-07"
 }

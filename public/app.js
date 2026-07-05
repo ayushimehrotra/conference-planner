@@ -32,30 +32,54 @@ function applyBranding() {
   if (desc && CONF.description) desc.setAttribute("content", CONF.description);
 }
 
+/* ------------------------------------------------------------------ theme */
+function getEffectiveTheme() {
+  const saved = localStorage.getItem("theme");
+  if (saved === "light" || saved === "dark") return saved;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+function applyTheme() {
+  const theme = getEffectiveTheme();
+  const saved = localStorage.getItem("theme");
+  if (saved) document.documentElement.setAttribute("data-theme", theme);
+  else document.documentElement.removeAttribute("data-theme");
+  const btn = document.getElementById("themeBtn");
+  if (btn) btn.textContent = theme === "dark" ? "☀︎" : "☾";
+  const metas = document.querySelectorAll('meta[name="theme-color"]');
+  metas.forEach(m => m.setAttribute("content", theme === "dark" ? "#121212" : "#f5f3ef"));
+}
+function toggleTheme() {
+  const next = getEffectiveTheme() === "dark" ? "light" : "dark";
+  localStorage.setItem("theme", next);
+  applyTheme();
+}
+// Apply immediately to avoid flash
+if (typeof document !== "undefined") applyTheme();
+
 /* ------------------------------------------------------------------ config */
 const TYPE = {
-  tutorial: { label: "Tutorial", color: "#6ea8fe" },
-  workshop: { label: "Workshop", color: "#8b5cf6" },
-  oral: { label: "Oral", color: "#f472b6" },
-  keynote: { label: "Keynote", color: "#fbbf24" },
-  "poster-session": { label: "Posters", color: "#34d399" },
-  talk: { label: "Talk", color: "#f9a8d4", icon: "🎤" },
-  panel: { label: "Panel", color: "#22d3ee" },
-  art: { label: "Art", color: "#c084fc" },
-  demo: { label: "Demo", color: "#38bdf8" },
-  mentorship: { label: "Mentorship", color: "#5eead4" },
-  social: { label: "Social", color: "#fb7185" },
-  ceremony: { label: "Ceremony", color: "#fbbf24" },
-  break: { label: "Break", color: "#94a3b8" },
-  registration: { label: "Info", color: "#94a3b8" },
-  session: { label: "Session", color: "#94a3b8" },
-  party: { label: "Party", color: "#fb7185", icon: "🎉" },
-  booth: { label: "Booth", color: "#fb923c", icon: "🧑‍💼" },
-  networking: { label: "Networking", color: "#34d399", icon: "🤝" },
-  meeting: { label: "Meeting", color: "#60a5fa", icon: "📌" },
-  meal: { label: "Meal", color: "#facc15", icon: "🍽️" },
-  travel: { label: "Travel", color: "#a78bfa", icon: "✈️" },
-  other: { label: "Event", color: "#94a3b8", icon: "•" },
+  tutorial: { label: "Tutorial", color: "#6366f1" },
+  workshop: { label: "Workshop", color: "#7c3aed" },
+  oral: { label: "Oral", color: "#c026d3" },
+  keynote: { label: "Keynote", color: "#d97706" },
+  "poster-session": { label: "Posters", color: "#059669" },
+  talk: { label: "Talk", color: "#db2777", icon: "🎤" },
+  panel: { label: "Panel", color: "#0891b2" },
+  art: { label: "Art", color: "#9333ea" },
+  demo: { label: "Demo", color: "#0284c7" },
+  mentorship: { label: "Mentorship", color: "#0d9488" },
+  social: { label: "Social", color: "#e11d48" },
+  ceremony: { label: "Ceremony", color: "#b45309" },
+  break: { label: "Break", color: "#78716c" },
+  registration: { label: "Info", color: "#78716c" },
+  session: { label: "Session", color: "#78716c" },
+  party: { label: "Party", color: "#e11d48", icon: "🎉" },
+  booth: { label: "Booth", color: "#c2410c", icon: "🧑‍💼" },
+  networking: { label: "Networking", color: "#059669", icon: "🤝" },
+  meeting: { label: "Meeting", color: "#4f46e5", icon: "📌" },
+  meal: { label: "Meal", color: "#ca8a04", icon: "🍽️" },
+  travel: { label: "Travel", color: "#7c3aed", icon: "✈️" },
+  other: { label: "Event", color: "#78716c", icon: "•" },
 };
 const meta = (t) => TYPE[t] || TYPE.other;
 
@@ -183,8 +207,8 @@ function isEmptyState(s) {
 }
 
 let state = loadLocal();
-let SCHEDULE = null, ITEMS = [], POSTERS = [], ITEM_BY_ID = {}, SESSION_BY_ID = {};
-let POSTER_BY_ID = {}, TALK_BY_ID = {};
+let SCHEDULE = null, ITEMS = [], POSTERS = [], AUTHORS = [], ITEM_BY_ID = {}, SESSION_BY_ID = {};
+let POSTER_BY_ID = {}, TALK_BY_ID = {}, AUTHOR_BY_ID = {};
 // Robot Picks live in the user's private synced state (state.robotPicks), delivered via an
 // import file — never shipped in /public, so the feature merges to main without leaking anyone's
 // picks. The tab stays hidden until something is imported.
@@ -420,11 +444,12 @@ function toast(msg) {
 
 /* ------------------------------------------------------------------ data load */
 async function loadData() {
-  const [sch, pos] = await Promise.all([
+  const [sch, pos, auth] = await Promise.all([
     fetch("/data/schedule.json").then((r) => r.json()),
     fetch("/data/posters.json").then((r) => r.json()).catch(() => []),
+    fetch("/data/authors.json").then((r) => r.json()).catch(() => []),
   ]);
-  SCHEDULE = sch; ITEMS = sch.items; POSTERS = pos;
+  SCHEDULE = sch; ITEMS = sch.items; POSTERS = pos; AUTHORS = auth;
   ITEMS.forEach((i) => {
     ITEM_BY_ID[i.id] = i;
     if (i.type === "poster-session") SESSION_BY_ID[i.id] = i;
@@ -434,12 +459,16 @@ async function loadData() {
     });
   });
   POSTERS.forEach((p) => (POSTER_BY_ID[p.id] = p));
+  AUTHORS.forEach((a) => (AUTHOR_BY_ID[a.id] = a));
 }
 
 /* ------------------------------------------------------------------ views */
 let view = "agenda";
-let browseDay = null, postersQuery = "", browseQuery = "";
+let browseDay = null, postersQuery = "", browseQuery = "", peopleQuery = "";
 let postersSession = null, robotSession = null; // null => all poster sessions
+let peopleFilter = "all"; // "all" | "coffee"
+let peopleInterestFilter = ""; // empty or a specific interest string
+let peopleAffiliationFilter = ""; // empty or a specific affiliation string
 const browseFilter = new Set(); // empty => default set
 let browseExplodeTalks = (() => { try { return localStorage.getItem(LS_EXPLODE) === "1"; } catch { return false; } })();
 const main = () => document.getElementById("main");
@@ -451,6 +480,7 @@ function render() {
   if (view === "agenda") renderAgenda();
   else if (view === "browse") renderBrowse();
   else if (view === "robot") renderRobot();
+  else if (view === "people") renderPeople();
   else renderPosters();
 }
 
@@ -507,6 +537,79 @@ function agendaEntries() {
   return out;
 }
 
+/* ---- .ics export ---- */
+function exportICS() {
+  const entries = agendaEntries().filter(e => e._kind !== "flight" && e.date && e.start);
+  if (!entries.length) return alert("Nothing to export — star some items first.");
+
+  const pad = n => String(n).padStart(2, "0");
+  function toICSDate(date, time) {
+    // date = "2026-07-07", time = "09:00"
+    const [y, m, d] = date.split("-");
+    const [h, mi] = (time || "00:00").split(":");
+    return `${y}${pad(m)}${pad(d)}T${pad(h)}${pad(mi)}00`;
+  }
+  function icsEscape(s) {
+    return (s || "").replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  }
+  function foldLine(line) {
+    // iCalendar spec: lines > 75 octets must be folded
+    const parts = [];
+    while (line.length > 75) { parts.push(line.slice(0, 75)); line = " " + line.slice(75); }
+    parts.push(line);
+    return parts.join("\r\n");
+  }
+
+  const events = entries.map(e => {
+    const dtStart = toICSDate(e.date, e.start);
+    const dtEnd = e.end ? toICSDate(e.date, e.end) : toICSDate(e.date, e.start);
+    const uid = `${e.id}-${CONF.id}@conference-planner`;
+    const summary = icsEscape(e.title || "");
+    const location = icsEscape(e.room || "");
+    let desc = "";
+    if (e._kind === "poster" && e._session) desc += e._session;
+    if (e._kind === "talk" && e._speaker) desc += "Speaker: " + e._speaker;
+    if (e.url) desc += (desc ? "\\n" : "") + e.url;
+
+    const lines = [
+      "BEGIN:VEVENT",
+      foldLine(`DTSTART;TZID=Asia/Seoul:${dtStart}`),
+      foldLine(`DTEND;TZID=Asia/Seoul:${dtEnd}`),
+      foldLine(`SUMMARY:${summary}`),
+    ];
+    if (location) lines.push(foldLine(`LOCATION:${location}`));
+    if (desc) lines.push(foldLine(`DESCRIPTION:${icsEscape(desc)}`));
+    lines.push(foldLine(`UID:${uid}`));
+    lines.push("END:VEVENT");
+    return lines.join("\r\n");
+  });
+
+  const cal = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//ConferencePlanner//EN",
+    `X-WR-CALNAME:${icsEscape(CONF.docTitle)}`,
+    "X-WR-TIMEZONE:Asia/Seoul",
+    "BEGIN:VTIMEZONE",
+    "TZID:Asia/Seoul",
+    "BEGIN:STANDARD",
+    "DTSTART:19700101T000000",
+    "TZOFFSETFROM:+0900",
+    "TZOFFSETTO:+0900",
+    "END:STANDARD",
+    "END:VTIMEZONE",
+    ...events,
+    "END:VCALENDAR",
+  ].join("\r\n");
+
+  const blob = new Blob([cal], { type: "text/calendar;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${CONF.id}-agenda.ics`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
 function renderAgenda() {
   const entries = agendaEntries();
   const byDay = {};
@@ -519,11 +622,23 @@ function renderAgenda() {
        Items outside this window are flagged ⚠︎. <button class="linklike" data-action="edit-travel">Edit travel</button>`
     : `<strong>Set your travel</strong> to pin your flights and flag sessions outside your window —
        <button class="linklike" data-action="edit-travel">add arrival &amp; departure</button>. It's saved only to your synced bucket.`;
+  const total = entries.length - flightCards().length;
   let html = `<div class="section-intro">
     ${trip}
-    Tap ☆ on any item in <b>Browse</b> or <b>Papers</b> to add it here. Use ＋ for parties, booths, meetups.</div>`;
+    Tap ☆ on any item in <b>Browse</b> or <b>Papers</b> to add it here. Use ＋ for parties, booths, meetups.
+    ${total > 0 ? ' <button class="btn ghost" data-action="export-ics">📅 Export to Calendar</button>' : ""}
+  </div>`;
 
-  const total = entries.length - flightCards().length;
+  // Coffee chat people
+  const coffeeAuthors = AUTHORS.filter((a) => state.selected[a.id]);
+  if (coffeeAuthors.length) {
+    html += `<div class="section-intro"><strong>☕ Coffee chats (${coffeeAuthors.length}):</strong> `;
+    html += coffeeAuthors.map((a) => {
+      const note = state.notes[a.id] ? ` <span style="color:var(--muted-2);font-size:12px">— ${esc(state.notes[a.id])}</span>` : "";
+      return `<span style="font-weight:600">${esc(a.name)}</span>${a.affiliation ? ` <span style="color:var(--muted-2)">(${esc(a.affiliation)})</span>` : ""}${note}`;
+    }).join(", ");
+    html += `</div>`;
+  }
   if (total <= 0) {
     html += `<div class="empty"><div class="big">🗓️</div>
       Your agenda is empty. Head to <b>Browse</b> to pick sessions, or tap <b>＋</b> to add your own event.</div>`;
@@ -655,6 +770,10 @@ function renderPosters() {
     for (const p of POSTERS) {
       if (sf && p.sessionId !== sf) continue;
       if (p.title.toLowerCase().includes(q) ||
+          (p.authors || []).some(a => a.toLowerCase().includes(q)) ||
+          (p.affiliations || []).some(a => a.toLowerCase().includes(q)) ||
+          (p.workshop || "").toLowerCase().includes(q) ||
+          (p.keywords || []).some(k => k.toLowerCase().includes(q)) ||
           (p.location || "").toLowerCase().includes(q)) results.push(p);
       if (results.length >= 400) { capped = true; break; }
     }
@@ -674,7 +793,7 @@ function renderPosters() {
 
   let cards = "";
   if (q.length < 2 && !sf && !starred.length) {
-    cards = `<div class="empty"><div class="big">🔎</div>Search ${POSTERS.length.toLocaleString()} papers/posters by title, or pick a poster session to browse it.<br>Starred papers show here and on your agenda.</div>`;
+    cards = `<div class="empty"><div class="big">🔎</div>Search ${POSTERS.length.toLocaleString()} papers by title, author, affiliation, keyword, or workshop name.<br>Pick a poster session to browse it. Starred papers show here and on your agenda.</div>`;
   } else {
     if (note) cards += `<div class="count-note">${note}</div>`;
     if (!results.length) cards += `<div class="empty">No papers match.</div>`;
@@ -683,9 +802,18 @@ function renderPosters() {
 
   main().innerHTML = `
     <div class="filterbar">
-      <input class="search" id="postersSearch" placeholder="Search ${POSTERS.length.toLocaleString()} papers by title…" value="${esc(postersQuery)}" />
+      <input class="search" id="postersSearch" placeholder="Search ${POSTERS.length.toLocaleString()} papers by title, author, affiliation, keyword, or workshop…" value="${esc(postersQuery)}" />
       <div class="chips">${sessionChips(sf, "posters-session")}</div>
     </div>${cards}`;
+}
+
+function authorsLine(p) {
+  if (!p.authors || !p.authors.length) return "";
+  const parts = p.authors.map((name, i) => {
+    const aff = p.affiliations && p.affiliations[i] ? ` <span class="affil">(${esc(p.affiliations[i])})</span>` : "";
+    return esc(name) + aff;
+  });
+  return parts.join(", ");
 }
 
 function posterCard(p) {
@@ -695,11 +823,16 @@ function posterCard(p) {
   // Prefer the poster's own board location ("ExHall A & F 350") — that's the number you
   // walk to — falling back to the session room when it wasn't scraped.
   const where = p.location || (sess && sess.room) || "";
-  const sub = sess ? `${dayLabel(p.date)} · ${timeRange(sess.start, sess.end)}${where ? " · 📍 " + esc(where) : ""}` : dayLabel(p.date);
-  return `<div class="card ${on ? "sel" : ""}" style="--type-color:${meta("poster-session").color}" data-id="${p.id}">
+  const isWS = !!p.workshop;
+  const sub = isWS
+    ? `Workshop: ${esc(p.workshop)}`
+    : sess ? `${dayLabel(p.date)} · ${timeRange(sess.start, sess.end)}${where ? " · 📍 " + esc(where) : ""}` : dayLabel(p.date);
+  const typeColor = isWS ? meta("workshop").color : meta("poster-session").color;
+  return `<div class="card ${on ? "sel" : ""}" style="--type-color:${typeColor}" data-id="${p.id}">
     <div class="card-top">
       <div class="card-body">
         <div class="card-title">${esc(p.title)}</div>
+        ${p.authors ? `<div class="card-authors">${authorsLine(p)}</div>` : ""}
         <div class="meta-row"><span class="meta">${sub}</span></div>
         <button class="expand-btn" data-action="toggle-detail" data-id="${p.id}">${open ? "Hide" : "Notes & link"}</button>
         <div class="detail ${open ? "open" : ""}">
@@ -747,7 +880,7 @@ function sessionChips(active, action, counts) {
 
 /* ---- robot picks (AI-surfaced papers) ---- */
 let robotBand = null, robotTrack = null; // null => all
-const BAND = { core: { label: "Core", color: "#34d399" }, high: { label: "High", color: "#6ea8fe" } };
+const BAND = { core: { label: "Core", color: "#059669" }, high: { label: "High", color: "#6366f1" } };
 const BASIS = {
   poster: { icon: "🖼", title: "Judged from the paper's poster" },
   web: { icon: "🌐", title: "Judged from a web abstract / project page" },
@@ -759,6 +892,195 @@ function robotShown() {
     (!robotTrack || p.track === robotTrack) &&
     (!robotSession || sessionIdOf(p) === robotSession));
 }
+/* ---- People tab ---- */
+// Compute interest/affiliation pools filtered by the OTHER active filter,
+// so counts reflect the intersection.
+function filteredInterests() {
+  const c = {};
+  for (const a of AUTHORS) {
+    if (peopleAffiliationFilter && (a.affiliation || "") !== peopleAffiliationFilter) continue;
+    for (const i of (a.interests || [])) c[i] = (c[i] || 0) + 1;
+  }
+  return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, count: v }));
+}
+function filteredAffils() {
+  const c = {};
+  for (const a of AUTHORS) {
+    if (peopleInterestFilter && !(a.interests || []).some((i) => i === peopleInterestFilter)) continue;
+    if (a.affiliation) c[a.affiliation] = (c[a.affiliation] || 0) + 1;
+  }
+  return Object.entries(c).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: k, count: v }));
+}
+
+function matchesPeopleFilters(a) {
+  if (peopleInterestFilter && !(a.interests || []).some((i) => i === peopleInterestFilter)) return false;
+  if (peopleAffiliationFilter && (a.affiliation || "") !== peopleAffiliationFilter) return false;
+  return true;
+}
+
+function renderPeople() {
+  const q = peopleQuery.trim().toLowerCase();
+  const coffeeList = AUTHORS.filter((a) => state.selected[a.id]);
+  const hasActiveFilter = peopleInterestFilter || peopleAffiliationFilter;
+
+  let results, note = "", capped = false;
+  if (peopleFilter === "coffee") {
+    results = coffeeList.filter(matchesPeopleFilters);
+    note = `${results.length} person(s) on your coffee chat list`;
+  } else if (q.length >= 2 || hasActiveFilter) {
+    results = [];
+    for (const a of AUTHORS) {
+      if (!matchesPeopleFilters(a)) continue;
+      if (q.length >= 2) {
+        const match = a.name.toLowerCase().includes(q) ||
+          (a.affiliation || "").toLowerCase().includes(q) ||
+          (a.interests || []).some((i) => i.toLowerCase().includes(q));
+        if (!match) continue;
+      }
+      results.push(a);
+      if (results.length >= 300) { capped = true; break; }
+    }
+    note = `${results.length}${capped ? "+" : ""} result(s)`;
+    if (hasActiveFilter) note += " (filtered)";
+    if (q.length >= 2) note += " — refine to narrow down";
+  } else {
+    results = coffeeList;
+    if (coffeeList.length) note = `${coffeeList.length} person(s) on your coffee chat list`;
+  }
+
+  const coffeeCount = coffeeList.length;
+  let filterHtml = `<div class="chips">
+    <button class="chip ${peopleFilter === "all" ? "active" : ""}" data-action="people-filter" data-val="all">All</button>
+    <button class="chip ${peopleFilter === "coffee" ? "active" : ""}" data-action="people-filter" data-val="coffee">☕ Coffee list${coffeeCount ? ` (${coffeeCount})` : ""}</button>
+  </div>`;
+
+  // Autocomplete filter for interests
+  filterHtml += `<div class="filter-section"><span class="filter-label">Interest</span><div class="ac-wrap">
+    ${peopleInterestFilter
+      ? `<div class="ac-active"><span>${esc(peopleInterestFilter)}</span><button class="ac-clear" data-action="people-interest" data-val="">✕</button></div>`
+      : `<input class="ac-input" id="interestAC" placeholder="Filter by interest…" autocomplete="off" /><div class="ac-drop" id="interestACDrop"></div>`}
+  </div></div>`;
+
+  // Autocomplete filter for affiliations
+  filterHtml += `<div class="filter-section"><span class="filter-label">Affiliation</span><div class="ac-wrap">
+    ${peopleAffiliationFilter
+      ? `<div class="ac-active"><span>${esc(peopleAffiliationFilter)}</span><button class="ac-clear" data-action="people-affiliation" data-val="">✕</button></div>`
+      : `<input class="ac-input" id="affiliationAC" placeholder="Filter by affiliation…" autocomplete="off" /><div class="ac-drop" id="affiliationACDrop"></div>`}
+  </div></div>`;
+
+  let cards = "";
+  if (q.length < 2 && !hasActiveFilter && peopleFilter !== "coffee" && !coffeeList.length) {
+    cards = `<div class="empty"><div class="big">👋</div>Search ${AUTHORS.length.toLocaleString()} authors by name, affiliation, or interest.<br>Use the filters below, or mark people for coffee chats.</div>`;
+  } else {
+    if (note) cards += `<div class="count-note">${note}</div>`;
+    if (!results.length) cards += `<div class="empty">No people match.</div>`;
+    for (const a of results) cards += personCard(a);
+  }
+
+  main().innerHTML = `
+    <div class="filterbar">
+      <input class="search" id="peopleSearch" placeholder="Search ${AUTHORS.length.toLocaleString()} authors by name, affiliation, or interest…" value="${esc(peopleQuery)}" />
+      ${filterHtml}
+    </div>${cards}`;
+
+  // Wire up autocomplete inputs — pools are filtered by the OTHER active filter
+  setupAutocomplete("interestAC", "interestACDrop", filteredInterests(), (val) => {
+    peopleInterestFilter = val; render();
+  });
+  setupAutocomplete("affiliationAC", "affiliationACDrop", filteredAffils(), (val) => {
+    peopleAffiliationFilter = val; render();
+  });
+}
+
+function setupAutocomplete(inputId, dropId, pool, onSelect) {
+  const input = document.getElementById(inputId);
+  const drop = document.getElementById(dropId);
+  if (!input || !drop) return;
+
+  let hlIdx = -1;
+
+  function showDrop(q) {
+    const lq = q.toLowerCase();
+    const matches = lq
+      ? pool.filter((p) => p.label.toLowerCase().includes(lq)).slice(0, 10)
+      : pool.slice(0, 10);
+    if (!matches.length) { drop.innerHTML = ""; drop.classList.remove("open"); return; }
+    drop.innerHTML = matches.map((m, i) =>
+      `<div class="ac-item${i === hlIdx ? " hl" : ""}" data-val="${esc(m.label)}">${esc(m.label)} <span class="cnt">${m.count}</span></div>`
+    ).join("");
+    drop.classList.add("open");
+  }
+
+  input.addEventListener("input", () => { hlIdx = -1; showDrop(input.value); });
+  input.addEventListener("focus", () => { showDrop(input.value); });
+
+  input.addEventListener("keydown", (e) => {
+    const items = drop.querySelectorAll(".ac-item");
+    if (e.key === "ArrowDown") { e.preventDefault(); hlIdx = Math.min(hlIdx + 1, items.length - 1); showDrop(input.value); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); hlIdx = Math.max(hlIdx - 1, 0); showDrop(input.value); }
+    else if (e.key === "Enter" && hlIdx >= 0 && items[hlIdx]) { e.preventDefault(); onSelect(items[hlIdx].dataset.val); }
+    else if (e.key === "Escape") { drop.innerHTML = ""; drop.classList.remove("open"); }
+  });
+
+  drop.addEventListener("click", (e) => {
+    const item = e.target.closest(".ac-item");
+    if (item) onSelect(item.dataset.val);
+  });
+
+  // Hide dropdown on outside click (with delay so click on item registers)
+  input.addEventListener("blur", () => { setTimeout(() => { drop.innerHTML = ""; drop.classList.remove("open"); }, 200); });
+}
+
+function personCard(a) {
+  const on = !!state.selected[a.id];
+  const open = state._open === a.id;
+  const noteText = state.notes[a.id] || "";
+  const paperCount = a.papers.length;
+  const affLine = a.affiliation ? `<span class="person-affil">${esc(a.affiliation)}</span>` : "";
+  const interests = a.interests || [];
+  const interestTags = interests.length
+    ? `<div class="interest-tags">${interests.map((i) =>
+        `<button class="interest-tag" data-action="people-interest" data-val="${esc(i)}">${esc(i)}</button>`
+      ).join("")}</div>` : "";
+
+  let papersList = "";
+  if (open) {
+    const pItems = a.papers.map((p) => {
+      const poster = POSTER_BY_ID[p.id];
+      const url = poster ? poster.url : "";
+      return `<li class="person-paper">${url ? `<a href="${esc(url)}" target="_blank">${esc(p.title)}</a>` : esc(p.title)}</li>`;
+    }).join("");
+    papersList = `<ul class="person-papers">${pItems}</ul>`;
+  }
+
+  const links = [];
+  if (a.homepage) links.push({ label: "Homepage", url: a.homepage });
+  links.push({ label: "OpenReview", url: `https://openreview.net/search?term=${encodeURIComponent(a.name)}&content=authors` });
+  links.push({ label: "Google Scholar", url: a.gscholar || `https://scholar.google.com/scholar?q=author:"${encodeURIComponent(a.name)}"` });
+  links.push({ label: "DBLP", url: a.dblp || `https://dblp.org/search?q=${encodeURIComponent(a.name)}` });
+  if (a.linkedin) links.push({ label: "LinkedIn", url: a.linkedin });
+
+  return `<div class="card person-card ${on ? "sel" : ""}" style="--type-color:var(--accent)" data-id="${a.id}">
+    <div class="card-top">
+      <div class="card-body">
+        <div class="card-title">${esc(a.name)}</div>
+        ${affLine ? `<div class="person-meta">${affLine}</div>` : ""}
+        ${interestTags}
+        <div class="meta-row"><span class="meta">${paperCount} paper${paperCount !== 1 ? "s" : ""} at ICML 2026</span></div>
+        <button class="expand-btn" data-action="toggle-detail" data-id="${a.id}">${open ? "Hide" : "Papers & links"}</button>
+        <div class="detail ${open ? "open" : ""}">
+          <div class="field-label">Papers</div>
+          ${papersList}
+          <div class="field-label">Profiles</div>
+          <div class="person-links">${links.map((l) => `<a href="${esc(l.url)}" target="_blank" class="person-link">${esc(l.label)}</a>`).join("")}</div>
+          <div class="field-label">Notes</div>
+          <textarea class="notes" data-notes-id="${a.id}" placeholder="e.g. Ask about their RL paper, discuss collaboration…">${esc(noteText)}</textarea>
+        </div>
+      </div>
+      <button class="star coffee-btn ${on ? "on" : ""}" data-action="star" data-id="${a.id}" title="${on ? "Remove from coffee list" : "Add to coffee list"}">☕</button>
+    </div></div>`;
+}
+
 // Show/hide the privileged tab based on whether picks have been imported.
 function updateRobotTab() {
   const tab = document.getElementById("robotTab");
@@ -982,11 +1304,15 @@ function onClick(e) {
     case "edit-custom": openCustom(id); break;
     case "del-custom": delCustom(id); break;
     case "edit-travel": openTravel(); break;
+    case "export-ics": exportICS(); break;
     case "robot-band": robotBand = t.dataset.val || null; render(); window.scrollTo({ top: 0, behavior: "smooth" }); break;
     case "robot-track": robotTrack = t.dataset.val || null; render(); window.scrollTo({ top: 0, behavior: "smooth" }); break;
     case "robot-session": robotSession = t.dataset.val || null; render(); window.scrollTo({ top: 0, behavior: "smooth" }); break;
     case "posters-session": postersSession = t.dataset.val || null; render(); window.scrollTo({ top: 0, behavior: "smooth" }); break;
     case "robot-star-all": robotStarAll(); break;
+    case "people-filter": peopleFilter = t.dataset.val || "all"; render(); window.scrollTo({ top: 0, behavior: "smooth" }); break;
+    case "people-interest": peopleInterestFilter = t.dataset.val || ""; render(); window.scrollTo({ top: 0, behavior: "smooth" }); break;
+    case "people-affiliation": peopleAffiliationFilter = t.dataset.val || ""; render(); window.scrollTo({ top: 0, behavior: "smooth" }); break;
   }
 }
 function toggleStar(id) {
@@ -1037,6 +1363,7 @@ function onInput(e) {
     persist();
   } else if (el.id === "browseSearch") { browseQuery = el.value; debouncedRerender(); }
   else if (el.id === "postersSearch") { postersQuery = el.value; debouncedRerender(); }
+  else if (el.id === "peopleSearch") { peopleQuery = el.value; debouncedRerender(); }
   else if (el.id === "explodeTalks") {
     browseExplodeTalks = el.checked;
     try { localStorage.setItem(LS_EXPLODE, el.checked ? "1" : ""); } catch {}
@@ -1275,6 +1602,7 @@ async function boot() {
     view = b.dataset.view; setActiveTab(); render(); window.scrollTo(0, 0);
   });
   document.getElementById("addFab").addEventListener("click", () => openCustom(null));
+  document.getElementById("themeBtn").addEventListener("click", toggleTheme);
   document.getElementById("settingsBtn").addEventListener("click", openSettings);
 
   main().addEventListener("click", onClick);
